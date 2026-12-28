@@ -38,7 +38,8 @@ if (portrait) {
     if (event.pointerType === 'mouse') portrait.classList.add('preview');
   });
   portrait.addEventListener('pointerleave', () => portrait.classList.remove('preview'));
-  portrait.addEventListener('click', () => {
+  portrait.addEventListener('click', event => {
+    if (event.pointerType === 'mouse' && portrait.classList.contains('preview')) return;
     portrait.classList.remove('preview');
     portrait.setAttribute('aria-pressed', portrait.getAttribute('aria-pressed') !== 'true');
   });

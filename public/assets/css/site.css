@@ -146,10 +146,10 @@ strong { color: var(--ink); font-weight: 650 }
 }
 .portrait picture { grid-area: 1 / 1; isolation: isolate; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; border-radius: inherit; overflow: hidden; width: 100%; height: 100%; background: white }
 .portrait img { width: 100%; height: 100%; display: block; object-fit: cover }
-.portrait .illustration { opacity: 0; transition: opacity .3s var(--ease) }
+.portrait .photo { opacity: 0; transition: opacity .3s var(--ease) }
 /* Frame the head and shoulders in the circle while retaining the full mountain photo. */
 .portrait .photo img { object-position: 50% 77%; transform: scale(3.25) translateX(5.2%) }
-.portrait:is(.preview, [aria-pressed="true"]) .illustration { opacity: 1 }
+.portrait:is(.preview, [aria-pressed="true"]) .photo { opacity: 1 }
 .portrait:enabled::after {
   content: "✦"; position: absolute; right: 1%; bottom: 6%; width: 21%; aspect-ratio: 1;
   display: grid; place-items: center; color: var(--ink); background: var(--paper);
