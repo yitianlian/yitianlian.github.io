@@ -146,9 +146,10 @@ strong { color: var(--ink); font-weight: 650 }
 }
 .portrait picture { grid-area: 1 / 1; isolation: isolate; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; border-radius: inherit; overflow: hidden; width: 100%; height: 100%; background: white }
 .portrait img { width: 100%; height: 100%; display: block; object-fit: cover }
-.portrait .photo { opacity: 0; transition: opacity .3s var(--ease) }
-.portrait .photo img { width: 79%; object-position: 50% 19% }
-.portrait:is(.preview, [aria-pressed="true"]) .photo { opacity: 1 }
+.portrait .illustration { opacity: 0; transition: opacity .3s var(--ease) }
+/* Frame the head and shoulders in the circle while retaining the full mountain photo. */
+.portrait .photo img { object-position: 50% 77%; transform: scale(3.25) translateX(5.2%) }
+.portrait:is(.preview, [aria-pressed="true"]) .illustration { opacity: 1 }
 .portrait:enabled::after {
   content: "✦"; position: absolute; right: 1%; bottom: 6%; width: 21%; aspect-ratio: 1;
   display: grid; place-items: center; color: var(--ink); background: var(--paper);
@@ -345,7 +346,7 @@ code { background: var(--line); border-radius: .25em; padding: .1em .3em }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .55s }
 [data-theme="dark"] .portrait { background: linear-gradient(135deg,#a7dfff55,#4875ab44 50%,#b1e4ff88); border-color: var(--edge); box-shadow: 0 0 28px #72caff26, inset 0 0 5px #cbf1ff88 }
 [data-theme="dark"] .portrait picture { background: linear-gradient(155deg,#cce2ff,#f3f6fb) }
-[data-theme="dark"] .portrait img { mix-blend-mode: multiply }
+[data-theme="dark"] .portrait .illustration img { mix-blend-mode: multiply }
 [data-theme="dark"] .portrait picture:first-child { background: linear-gradient(135deg,#c5d9fb,#f3f6ff) }
 [data-theme="dark"] .contacts a, [data-theme="dark"] .round { background-color: #09244978 }
 [data-theme="dark"] .landscape { background-image: linear-gradient(#06152c0d 0 74%, #02112742), var(--landscape) }

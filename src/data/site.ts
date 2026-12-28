@@ -16,8 +16,7 @@ export const author = {
   twitter: 'Chengxing_Xie',
   avatar: '/images/qiansha.png',
   avatarWebp: '/images/avatar.webp',
-  portrait: '/images/profile.png',
-  portraitWebp: '/images/portrait.webp',
+  portrait: '/images/portrait.webp',
 };
 
 export const navigation = [
