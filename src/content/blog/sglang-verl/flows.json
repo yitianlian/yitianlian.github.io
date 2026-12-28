@@ -1,0 +1,488 @@
+{
+  "rollout": {
+    "id": "rollout-loop",
+    "number": "01",
+    "title": "一次多轮 rollout 的流程",
+    "panels": [
+      {
+        "name": "采样与环境交互",
+        "nodes": [
+          {
+            "id": "trainer",
+            "x": 300,
+            "y": 56,
+            "icon": "compute",
+            "color": 4,
+            "label": "veRL 训练端",
+            "detail": "PPO / GRPO",
+            "step": 1,
+            "wide": true
+          },
+          {
+            "id": "driver",
+            "x": 300,
+            "y": 190,
+            "icon": "route",
+            "color": 1,
+            "label": "Rollout",
+            "detail": "维护多轮上下文",
+            "step": 4,
+            "wide": true
+          },
+          {
+            "id": "model",
+            "x": 147,
+            "y": 324,
+            "icon": "server",
+            "color": 3,
+            "label": "SGLang",
+            "detail": "推理服务",
+            "step": 2
+          },
+          {
+            "id": "env",
+            "x": 453,
+            "y": 324,
+            "icon": "terminal",
+            "color": 2,
+            "label": "Environment",
+            "detail": "例如代码沙箱",
+            "step": 3
+          }
+        ],
+        "edges": [
+          {
+            "id": "task",
+            "d": "M218 94 V149",
+            "x": 218,
+            "y": 120,
+            "label": "采样任务",
+            "color": 4
+          },
+          {
+            "id": "finish",
+            "d": "M382 152 V97",
+            "x": 382,
+            "y": 120,
+            "label": "回传轨迹",
+            "color": 4
+          },
+          {
+            "id": "request",
+            "d": "M184 228 C184 254 92 250 92 283",
+            "x": 124,
+            "y": 255,
+            "label": "请求",
+            "color": 3
+          },
+          {
+            "id": "tokens",
+            "d": "M204 286 C204 258 255 261 255 231",
+            "x": 227,
+            "y": 255,
+            "label": "生成",
+            "color": 3
+          },
+          {
+            "id": "action",
+            "d": "M345 228 C345 261 396 258 396 283",
+            "x": 373,
+            "y": 255,
+            "label": "动作",
+            "color": 2
+          },
+          {
+            "id": "observation",
+            "d": "M508 286 C508 250 416 254 416 231",
+            "x": 476,
+            "y": 255,
+            "label": "观测",
+            "color": 2
+          }
+        ],
+        "steps": [
+          {
+            "title": "发起采样",
+            "nodes": ["trainer", "driver"],
+            "edges": ["task"],
+            "text": "训练端发起采样任务。Rollout 从初始提示开始，负责串起模型推理与环境交互。"
+          },
+          {
+            "title": "模型推理",
+            "nodes": ["driver", "model"],
+            "edges": ["request", "tokens"],
+            "text": "Rollout 把当前上下文发给 SGLang 推理服务，拿到这一轮生成的内容，例如一段需要执行的代码。"
+          },
+          {
+            "title": "环境交互",
+            "nodes": ["driver", "env"],
+            "edges": ["action", "observation"],
+            "text": "Rollout 把动作交给环境执行，等待观测结果。例如，沙箱运行代码后返回输出或报错。"
+          },
+          {
+            "title": "继续一轮",
+            "nodes": ["driver", "model"],
+            "edges": ["request", "tokens"],
+            "text": "把环境反馈追加到上下文，再请求模型生成。每条轨迹的等待时间不同，服务端可以在这段时间处理其他就绪请求。"
+          },
+          {
+            "title": "回传轨迹",
+            "nodes": ["driver", "trainer"],
+            "edges": ["finish"],
+            "text": "未结束时重复推理和交互。达到结束条件后，Rollout 把轨迹交回训练端，供后续训练使用。"
+          }
+        ]
+      }
+    ]
+  },
+  "processes": {
+    "id": "process-boundary",
+    "number": "02",
+    "title": "谁在使用 TokenizerManager？",
+    "panels": [
+      {
+        "name": "废案 · 线程共享",
+        "initial": 3,
+        "zones": [
+          {
+            "x": 3,
+            "width": 94,
+            "top": 8,
+            "height": 238,
+            "label": "同一进程 · tp_rank = 0"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "engine",
+            "x": 155,
+            "y": 80,
+            "icon": "compute",
+            "color": 4,
+            "label": "Engine",
+            "detail": "原有线程",
+            "step": 1
+          },
+          {
+            "id": "server",
+            "x": 445,
+            "y": 80,
+            "icon": "server",
+            "color": 1,
+            "label": "HTTP Server",
+            "detail": "新增线程",
+            "step": 1
+          },
+          {
+            "id": "manager",
+            "x": 300,
+            "y": 197,
+            "icon": "route",
+            "color": 2,
+            "label": "TokenizerManager",
+            "detail": "共用管理器与 SchedulerInfo",
+            "step": 3,
+            "wide": true
+          },
+          {
+            "id": "scheduler",
+            "x": 300,
+            "y": 329,
+            "icon": "queue",
+            "color": 3,
+            "label": "Scheduler",
+            "detail": "执行权重更新",
+            "step": 2,
+            "wide": true
+          }
+        ],
+        "edges": [
+          {
+            "id": "engine",
+            "color": 4,
+            "d": "M155 118 Q155 136 185 136 H207 Q232 136 232 156"
+          },
+          {
+            "id": "server",
+            "color": 1,
+            "d": "M445 118 Q445 136 415 136 H393 Q368 136 368 156"
+          },
+          {
+            "id": "update",
+            "d": "M218 235 V288",
+            "color": 3,
+            "label": "更新",
+            "x": 218,
+            "y": 262
+          },
+          {
+            "id": "reply",
+            "d": "M382 291 V238",
+            "color": 2,
+            "label": "回执",
+            "x": 382,
+            "y": 262,
+            "blocked": 3
+          }
+        ],
+        "steps": [
+          {
+            "title": "复用资源",
+            "nodes": ["engine", "server", "manager"],
+            "edges": ["engine", "server"],
+            "text": "新增的 HTTP 线程直接拿到 Engine 的 TokenizerManager 和 SchedulerInfo，两个线程访问同一个管理器。",
+            "code": "shared-threads"
+          },
+          {
+            "title": "第一次成功",
+            "nodes": ["manager", "scheduler"],
+            "edges": ["update", "reply"],
+            "text": "第一次调用 update_weights_from_tensor 能正常完成。此时两个线程依然共用原来的 IPC 通道。"
+          },
+          {
+            "title": "第二次阻塞",
+            "nodes": ["manager", "scheduler"],
+            "edges": ["engine", "server", "update", "reply"],
+            "text": "Scheduler 已发送回执，handler_loop 却没有收到。主进程一直等待，最终触发 NCCL 超时。这次阻塞发生在回程。"
+          }
+        ]
+      },
+      {
+        "name": "实现 · 进程隔离",
+        "initial": 2,
+        "zones": [
+          {
+            "x": 3,
+            "width": 94,
+            "top": 8,
+            "height": 118,
+            "label": "训练进程"
+          },
+          {
+            "x": 3,
+            "width": 94,
+            "top": 165,
+            "height": 209,
+            "label": "推理服务端"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "adapter",
+            "x": 300,
+            "y": 78,
+            "icon": "route",
+            "color": 4,
+            "label": "HttpServerEngineAdapter",
+            "detail": "VerlEngine · tp_rank = 0",
+            "step": 1,
+            "wide": true
+          },
+          {
+            "id": "server",
+            "x": 300,
+            "y": 229,
+            "icon": "server",
+            "color": 1,
+            "label": "HTTP Server",
+            "detail": "自有 TokenizerManager",
+            "step": 2,
+            "wide": true
+          },
+          {
+            "id": "scheduler",
+            "x": 300,
+            "y": 324,
+            "icon": "queue",
+            "color": 3,
+            "label": "Scheduler",
+            "detail": "执行权重更新",
+            "step": 3,
+            "wide": true
+          }
+        ],
+        "edges": [
+          {
+            "id": "post",
+            "d": "M218 116 V188",
+            "color": 1,
+            "label": "HTTP POST",
+            "x": 218,
+            "y": 145
+          },
+          {
+            "id": "response",
+            "d": "M382 191 V119",
+            "color": 3,
+            "label": "响应",
+            "x": 382,
+            "y": 145
+          },
+          {
+            "id": "update",
+            "d": "M218 267 V283",
+            "color": 1
+          },
+          {
+            "id": "reply",
+            "d": "M382 286 V270",
+            "color": 3
+          }
+        ],
+        "steps": [
+          {
+            "title": "创建代理",
+            "nodes": ["adapter"],
+            "edges": [],
+            "text": "启用 Server 模式时，tp_rank 为 0 的 VerlEngine 把 _engine 设为 HTTP 适配器。代理不再持有原来的 Engine。",
+            "code": "create-adapter"
+          },
+          {
+            "title": "跨进程请求",
+            "nodes": ["adapter", "server"],
+            "edges": ["post"],
+            "text": "适配器通过 HTTP 转发更新请求。独立服务进程管理自己的 TokenizerManager 和 SchedulerInfo。",
+            "code": "send-update"
+          },
+          {
+            "title": "返回结果",
+            "nodes": ["adapter", "server", "scheduler"],
+            "edges": ["update", "reply", "response"],
+            "text": "服务端的管理器接收调度器的回执，再通过 HTTP 返回结果。训练端只和适配器交互，不直接读写服务端的 IPC 通道。"
+          }
+        ]
+      }
+    ]
+  },
+  "weights": {
+    "id": "weight-transfer",
+    "number": "03",
+    "title": "一次同机权重更新",
+    "panels": [
+      {
+        "name": "请求与张量的两条路径",
+        "zones": [
+          {
+            "x": 2,
+            "width": 46,
+            "top": 10,
+            "height": 360,
+            "label": "训练端"
+          },
+          {
+            "x": 52,
+            "width": 46,
+            "top": 10,
+            "height": 360,
+            "label": "推理端"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "rank",
+            "x": 150,
+            "y": 88,
+            "icon": "route",
+            "color": 4,
+            "label": "tp_rank = 0",
+            "detail": "汇集序列化结果",
+            "step": 1
+          },
+          {
+            "id": "http",
+            "x": 450,
+            "y": 88,
+            "icon": "server",
+            "color": 1,
+            "label": "HTTP Server",
+            "detail": "反序列化",
+            "step": 2
+          },
+          {
+            "id": "source",
+            "x": 150,
+            "y": 316,
+            "icon": "tensor",
+            "color": 3,
+            "label": "源张量",
+            "detail": "同机共享存储",
+            "step": 3
+          },
+          {
+            "id": "model",
+            "x": 450,
+            "y": 316,
+            "icon": "compute",
+            "color": 3,
+            "label": "模型参数",
+            "detail": "推理端显式拷贝",
+            "step": 4
+          }
+        ],
+        "edges": [
+          {
+            "id": "gather",
+            "d": "M92 278 V129",
+            "color": 4,
+            "label": "序列化",
+            "x": 92,
+            "y": 201
+          },
+          {
+            "id": "metadata",
+            "d": "M192 126 V149 Q192 162 207 162 H393 Q408 162 408 149 V129",
+            "color": 1,
+            "label": "HTTP · 元数据",
+            "x": 300,
+            "y": 162
+          },
+          {
+            "id": "restore",
+            "d": "M508 126 V275",
+            "color": 1,
+            "label": "还原引用",
+            "x": 508,
+            "y": 201
+          },
+          {
+            "id": "data",
+            "d": "M192 278 V255 Q192 242 207 242 H393 Q408 242 408 255 V275",
+            "color": 3,
+            "label": "同机共享 · 张量数据",
+            "x": 300,
+            "y": 242
+          }
+        ],
+        "steps": [
+          {
+            "title": "汇集",
+            "nodes": ["source", "rank"],
+            "edges": ["gather"],
+            "text": "训练侧序列化各分片的共享信息。tp_rank 为 0 的进程汇集结果，封装为 LocalSerializedTensor。",
+            "code": "send-update"
+          },
+          {
+            "title": "发送",
+            "nodes": ["rank", "http"],
+            "edges": ["metadata"],
+            "text": "适配器用 HTTP POST 发送更新请求和元数据。需要放入 JSON 的字节可用 Base64 编码；完整权重不经过 HTTP。",
+            "code": "serializer"
+          },
+          {
+            "title": "还原",
+            "nodes": ["http", "model"],
+            "edges": ["restore"],
+            "text": "接收端解码并反序列化，借助同机进程间共享机制取得源张量的引用。图示仅覆盖文中同节点的更新方式。",
+            "code": "serializer"
+          },
+          {
+            "title": "拷贝",
+            "nodes": ["source", "model"],
+            "edges": ["data"],
+            "text": "推理端从共享存储显式拷贝数据，写入模型参数。本文的 GPU 示例要求源张量也在 GPU 上，跨节点更新仍需另行设计。"
+          }
+        ]
+      }
+    ]
+  }
+}

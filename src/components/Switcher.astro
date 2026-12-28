@@ -1,0 +1,35 @@
+---
+import Icon from "./Icon.astro";
+
+interface Props {
+  set: {
+    title: string;
+    kind?: string;
+    initial?: string;
+    width?: number;
+    height?: number;
+    frames: { label: string; icon?: string; src: string; alt: string; caption?: string }[];
+  };
+  motion?: string;
+}
+const { set, motion = "fade" } = Astro.props;
+const labels = new Set(set.frames.map(frame => frame.label.trim()));
+if (labels.size < 2 || labels.size !== set.frames.length || labels.has("") || (set.initial && !labels.has(set.initial))) {
+  throw new Error(`Invalid frame labels or initial selection in ${set.title}.`);
+}
+---
+<div class="visual-switch" data-initial={set.initial} data-motion={motion}>
+  <div class="segment" role="group" aria-label={set.title} hidden>
+    {set.frames.map(frame => (
+      <button type="button" aria-pressed="false" data-label={frame.label}>
+        {frame.icon && <Icon name={frame.icon} />}{frame.label}
+      </button>
+    ))}
+  </div>
+  {set.frames.map(frame => (
+    <figure class={`plate plate-${set.kind ?? "photo"}`}>
+      <img src={frame.src} alt={frame.alt} loading="lazy" width={set.width} height={set.height} />
+      <figcaption><b>{frame.label}</b> {frame.caption}</figcaption>
+    </figure>
+  ))}
+</div>

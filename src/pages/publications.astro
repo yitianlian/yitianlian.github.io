@@ -1,0 +1,9 @@
+---
+import AcademicArchive from '../layouts/AcademicArchive.astro';
+import { Content as Papers } from '../data/papers.md';
+import { author } from '../data/site';
+---
+<AcademicArchive title="Publications">
+  <p>You can also find my articles on <a href={author.googlescholar}>my Google Scholar profile</a>.</p>
+  <div class="publications"><Papers /></div>
+</AcademicArchive>

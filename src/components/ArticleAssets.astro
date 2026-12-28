@@ -1,0 +1,15 @@
+---
+interface Props { name: "chart" | "architecture" }
+const { name } = Astro.props;
+// Keep the registry request-local so concurrent builds cannot suppress other pages' assets.
+const state: App.Locals & { articleAssets?: Set<string> } = Astro.locals;
+const assets = state.articleAssets ??= new Set<string>();
+const first = !assets.has(name);
+assets.add(name);
+---
+{first && (
+  <>
+    <link rel="stylesheet" href={`/assets/css/${name}.css`} />
+    <script is:inline type="module" src={`/assets/js/${name}.js`}></script>
+  </>
+)}

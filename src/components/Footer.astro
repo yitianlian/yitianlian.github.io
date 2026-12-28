@@ -1,0 +1,16 @@
+---
+import { author } from '../data/site';
+import Icon from './Icon.astro';
+
+const built = new Date().toISOString().slice(0, 10);
+---
+<footer class="colophon">
+  <div>
+    <a href="/sitemap/">Sitemap</a>
+    <a href={`https://github.com/${author.github}`}>GitHub</a>
+    <a href="/feed.xml">Feed</a>
+    <a class="round glass" href="#top" aria-label="Back to top"><Icon name="up" /></a>
+  </div>
+  <p>© {built.slice(0, 4)} {author.name}. Built with <a href="https://astro.build/">Astro</a>. Originally based on <a href="https://github.com/academicpages/academicpages.github.io">AcademicPages</a> and <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/">Minimal Mistakes</a>.</p>
+  <p>Site last updated {built}</p>
+</footer>

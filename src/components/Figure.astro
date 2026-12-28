@@ -1,0 +1,25 @@
+---
+interface Props {
+  src: string;
+  alt: string;
+  kind?: string;
+  dark?: string;
+  width?: number;
+  height?: number;
+  caption?: string;
+  credit?: string;
+  motion?: string;
+  wide?: boolean;
+  zoom?: boolean;
+  cover?: boolean;
+}
+const { src, alt, kind = "photo", dark, width, height, caption, credit,
+  motion = "auto", wide, zoom, cover } = Astro.props;
+---
+<figure class:list={["plate", `plate-${kind}`, { "plate-wide": wide }]}
+  data-motion={motion} data-static={zoom === false ? "" : undefined}>
+  <img src={src} alt={alt} data-night={dark} width={width} height={height}
+    fetchpriority={cover ? "high" : undefined} loading={cover ? undefined : "lazy"}
+    decoding={cover ? undefined : "async"} />
+  {(caption || credit) && <figcaption>{caption}{credit && <cite> {credit}</cite>}</figcaption>}
+</figure>

@@ -1,0 +1,16 @@
+---
+import Base from './Base.astro';
+import Profile from '../components/Profile.astro';
+
+interface Props { title: string; noindex?: boolean }
+const { title, noindex } = Astro.props;
+---
+<Base title={title} noindex={noindex}>
+  <div class="columns">
+    <aside class="sheet mini"><Profile /></aside>
+    <article class="sheet article">
+      <h1>{title}</h1>
+      <slot />
+    </article>
+  </div>
+</Base>

@@ -1,0 +1,16 @@
+---
+import { marked } from "marked";
+
+interface Props {
+  title?: string;
+  text?: string;
+  open?: boolean;
+}
+const { title = Astro.locals.lang?.startsWith("zh") ? "批注" : "Note", text, open } = Astro.props;
+---
+<details class="annotation" open={open}>
+  <summary><span aria-hidden="true">✦</span> {title}</summary>
+  {text !== undefined
+    ? <div set:html={marked.parse(text, { async: false })} />
+    : <div><slot /></div>}
+</details>

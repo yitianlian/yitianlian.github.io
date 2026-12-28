@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Profile from '../components/Profile.astro';
+import { Content as Biography } from '../data/biography.mdx';
+---
+<Base title="">
+  <header class="hero">
+    <div class="identity"><Profile /></div>
+    <a href="#biography" class="descend round glass" aria-label="Read biography"><Icon name="down" /></a>
+    <button type="button" hidden class="glass round motion" aria-label="Pause animation" title="Pause animation">
+      <Icon name="pause" /><Icon name="play" />
+    </button>
+  </header>
+  <div class="reading">
+    <nav class="rail glass" aria-label="On this page">
+      <a href="#biography" aria-label="Biography"><Icon name="bio" /></a>
+      <a href="#open-source-contribution" aria-label="Open-Source Contribution"><Icon name="code" /></a>
+      <a href="#education" aria-label="Education"><Icon name="scholar" /></a>
+      <a href="#selected-publication" aria-label="Selected Publication"><Icon name="papers" /></a>
+    </nav>
+    <div class="chapters"><Biography /></div>
+  </div>
+</Base>

@@ -1,0 +1,26 @@
+---
+interface Props {
+  pair: {
+    title: string;
+    caption?: string;
+    width?: number;
+    height?: number;
+    frames: { src: string; alt: string; label: string }[];
+  };
+}
+const { pair } = Astro.props;
+if (pair.frames.length < 2) throw new Error(`${pair.title} needs two images for comparison.`);
+---
+<figure class="image-compare">
+  <div class="comparison">
+    {pair.frames.slice(0, 2).map(frame => (
+      <div>
+        <img src={frame.src} alt={frame.alt} loading="lazy" width={pair.width} height={pair.height} />
+        <span>{frame.label}</span>
+      </div>
+    ))}
+    <input hidden type="range" min="0" max="100" value="50" aria-label={pair.title} />
+    <i aria-hidden="true"></i>
+  </div>
+  <figcaption>{pair.caption ?? pair.title}</figcaption>
+</figure>

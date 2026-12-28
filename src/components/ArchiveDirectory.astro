@@ -1,0 +1,38 @@
+---
+import AcademicArchive from '../layouts/AcademicArchive.astro';
+import ArchiveEntry from './ArchiveEntry.astro';
+import { talks } from '../data/site';
+import { pages, published } from '../lib/archives';
+
+interface Props {
+  mode: 'pages' | 'collections' | 'sitemap';
+}
+const { mode } = Astro.props;
+const title = { pages: 'Page Archive', collections: 'Posts by Collection', sitemap: 'Sitemap' }[mode];
+---
+<AcademicArchive title={title}>
+  {mode === 'sitemap' && (
+    <Fragment>
+      <p>A list of all the posts and pages found on the site. For you robots out there, there is an <a href="/sitemap.xml">XML version</a> available for digesting as well.</p>
+      <h2>Pages</h2>
+    </Fragment>
+  )}
+  {mode !== 'collections' && (
+    <Fragment>
+      <ArchiveEntry entry={{ url: '/404.html', title: 'Page Not Found' }} />
+      {pages.map(entry => <ArchiveEntry entry={entry} />)}
+    </Fragment>
+  )}
+  {mode === 'sitemap' && (
+    <Fragment>
+      <h2>Posts</h2>
+      {published.map(entry => <ArchiveEntry entry={entry} />)}
+    </Fragment>
+  )}
+  {mode !== 'pages' && (
+    <Fragment>
+      <h2 id="talks">talks</h2>
+      {talks.map(entry => <ArchiveEntry entry={entry} />)}
+    </Fragment>
+  )}
+</AcademicArchive>

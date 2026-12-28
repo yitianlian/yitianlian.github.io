@@ -1,90 +1,43 @@
-# Academic Pages
-**Academic Pages is a GitHub Pages template for personal and professional portfolio-oriented websites.**
+# Chengxing Xie
 
-![Academic Pages template example](images/homepage.png "Academic Pages template example")
+[Academic homepage and blog](https://yitianlian.github.io/). Astro generates static HTML. MDX articles can use Astro components, SVG and optional React islands. No Ruby or database is required.
 
-# Getting Started
+## Local development
 
-1. Register a GitHub account if you don't have one and confirm your e-mail (required!)
-1. Click the "Use this template" button in the top right.
-1. On the "New repository" page, enter your repository name as "[your GitHub username].github.io", which will also be your website's URL.
-1. Set site-wide configuration and add your content.
-1. Upload any files (like PDFs, .zip files, etc.) to the `files/` directory. They will appear at https://[your GitHub username].github.io/files/example.pdf.
-1. Check status by going to the repository settings, in the "GitHub pages" section
-1. (Optional) Use the Jupyter notebooks or python scripts in the `markdown_generator` folder to generate markdown files for publications and talks from a TSV file.
+Use Node 24 (see .nvmrc) and npm. Run `npm ci`, then `npm run dev` for the public site. Use `npm run drafts` to include local drafts on http://localhost:4784/blog/. Restart the preview after adding media. Don't expose the development server to the public.
 
-See more info at https://academicpages.github.io/
+- Edit the profile, navigation and talks in `src/data/site.ts`, the homepage in `src/data/biography.mdx` and the shared publication list in `src/data/papers.md`.
+- Edit the page shell in `src/layouts/Base.astro` and article layout in `src/layouts/Article.astro`. Assets in `public/` are copied verbatim. Keep private sources out of that directory.
+- Each post has a directory in `src/content/blog/`. Historical posts keep their original permalink. New posts have a Chinese and an English version. The language switch and alternate links follow the pair automatically.
 
-## Running locally
+## Writing
 
-When you are initially working on your website, it is very useful to be able to preview the changes locally before pushing them to GitHub. To work locally you will need to:
-
-1. Clone the repository and made updates as detailed above.
-1. Make sure you have ruby-dev, bundler, and nodejs installed
-    
-    On most Linux distribution and [Windows Subsystem Linux](https://learn.microsoft.com/en-us/windows/wsl/about) the command is:
-    ```bash
-    sudo apt install ruby-dev ruby-bundler nodejs
-    ```
-    If you see error `Unable to locate package ruby-bundler`, `Unable to locate package nodejs `, run the following:
-    ```bash
-    sudo apt update && sudo apt upgrade -y
-    ```
-    then try run `sudo apt install ruby-dev ruby-bundler nodejs` again.
-
-    On MacOS the commands are:
-    ```bash
-    brew install ruby
-    brew install node
-    gem install bundler
-    ```
-1. Run `bundle install` to install ruby dependencies. If you get errors, delete Gemfile.lock and try again.
-
-    If you see file permission error like `Fetching bundler-2.6.3.gem ERROR:  While executing gem (Gem::FilePermissionError) You don't have write permissions for the /var/lib/gems/3.2.0 directory.` or `Bundler::PermissionError: There was an error while trying to write to /usr/local/bin.`
-    Install Gems Locally (Recommended):
-    ```bash
-    bundle config set --local path 'vendor/bundle'
-    ```
-    then try run `bundle install` again. If succeeded, you should see a folder called `vendor` and open `.gitignore` then add `vendor` inside it.
-
-1. Run `bundle exec jekyll serve -l -H localhost` to generate the HTML and serve it from `localhost:4000` the local server will automatically rebuild and refresh the pages on change.
-    This repository includes `.ruby-version` (`3.4.1`) so Ruby version managers can auto-switch to the expected runtime.
-    You can also run `./run_command.sh`, which prefers `~/.rubies/ruby-3.4.1` when available.
-
-If you are running on Linux it may be necessary to install some additional dependencies prior to being able to run locally: `sudo apt install build-essential gcc make`
-
-## Using Docker
-
-Working from a different OS, or just want to avoid installing dependencies? You can use the provided `Dockerfile` to build a container that will run the site for you if you have [Docker](https://www.docker.com/) installed.
-
-You can build and execute the container by running the following command in the repository:
-
-```bash
-docker compose up
+```sh
+npm run post -- technology my-slug "标题"
+# Or import a Markdown source under a different, unused slug
+npm run import -- note my-note /absolute/path/to/source.md
+npm run check -- --drafts
 ```
 
-You should now be able to access the website from `localhost:4000`.
+Use technology, humanities or note. Complete both titles, summaries and bodies under `drafts/<slug>/`. Put local images under `media/` there and link them as `/_draft_media/<slug>/filename.webp`. Keep drafts backed up separately. Imported Markdown stays in .md files. MDX evaluates code, so review external material before converting it.
 
-# Maintenance
+For interactive posts, share numeric data between translations and keep the surrounding prose and labels in the appropriate language. In a trusted .mdx file, import a component after the metadata and leave blank lines around its invocation.
 
-Bug reports and feature requests to the template should be [submitted via GitHub](https://github.com/academicpages/academicpages.github.io/issues/new/choose). For questions concerning how to style the template, please feel free to start a [new discussion on GitHub](https://github.com/academicpages/academicpages.github.io/discussions).
+```mdx
+import Chart from '@components/Chart.astro'
+import measurements from './measurements.json'
 
-This repository was forked (then detached) by [Stuart Geiger](https://github.com/staeiou) from the [Minimal Mistakes Jekyll Theme](https://mmistakes.github.io/minimal-mistakes/), which is © 2016 Michael Rose and released under the MIT License (see LICENSE.md). It is currently being maintained by [Robert Zupko](https://github.com/rjzupkoii) and additional maintainers would be welcomed.
+<Chart chart={measurements} />
+```
 
-## Bugfixes and enhancements
+Charts accept a title, axis, unit, labels, type (line or bar), source and 1–4 series with names and numeric values. Use null for missing points. The chart starts as a data table. Use Architecture for a step-by-step diagram, Figure for images, Hotspots for annotations, Compare and Switcher for image comparisons. Use a React component with `client:visible` for a custom interactive experiment. Supply a meaningful static state. Inline math uses single dollars and display math uses double dollars on separate lines.
 
-If you have bugfixes and enhancements that you would like to submit as a pull request, you will need to [fork](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/fork-a-repo) this repository as opposed to using it as a template. This will also allow you to [synchronize your copy](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/syncing-a-fork) of template to your fork as well.
+Run `npm run post -- ready my-slug` only when both versions are ready to move into the public source tree. Optionally append YYYY-MM-DD. This moves the article folder, shared data, code and referenced images locally. Run `npm run release:check -- my-slug` to verify both public URLs, language links, indexes and feed before publishing. No writing command performs a Git operation.
 
-Unfortunately, one logistical issue with a template theme like Academic Pages that makes it a little tricky to get bug fixes and updates to the core theme. If you use this template and customize it, you will probably get merge conflicts if you attempt to synchronize. If you want to save your various .yml configuration files and markdown files, you can delete the repository and fork it again. Or you can manually patch.
+## Checks and deployment
 
----
-<div align="center">
-    
-![pages-build-deployment](https://github.com/academicpages/academicpages.github.io/actions/workflows/pages/pages-build-deployment/badge.svg)
-[![GitHub contributors](https://img.shields.io/github/contributors/academicpages/academicpages.github.io.svg)](https://github.com/academicpages/academicpages.github.io/graphs/contributors)
-[![GitHub release](https://img.shields.io/github/v/release/academicpages/academicpages.github.io)](https://github.com/academicpages/academicpages.github.io/releases/latest)
-[![GitHub license](https://img.shields.io/github/license/academicpages/academicpages.github.io?color=blue)](https://github.com/academicpages/academicpages.github.io/blob/master/LICENSE)
+- `npm run typecheck` checks Astro/TypeScript. `npm run check` runs the authoring tests, builds dist and validates internal references, archive entries, the Atom feed and sitemap.
+- `npm run check -- --drafts` writes to local/draft-site. With Python Playwright and Chromium installed, `npm run check:ui` exercises the resulting pages offline. The interactive studio is available only when its local specimen is present.
+- GitHub Pages must use **GitHub Actions** as its build source for the Astro migration. The workflow validates changes and deploys only dist on master. Never publish the repository root as a static artifact.
 
-[![GitHub stars](https://img.shields.io/github/stars/academicpages/academicpages.github.io)](https://github.com/academicpages/academicpages.github.io)
-[![GitHub forks](https://img.shields.io/github/forks/academicpages/academicpages.github.io)](https://github.com/academicpages/academicpages.github.io/fork)
-</div>
+Originally based on Academic Pages and Minimal Mistakes. See LICENSE and the SIL Open Font Licenses under public/assets/fonts.

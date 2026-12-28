@@ -1,0 +1,82 @@
+.article-chart {
+  --surface: var(--panel, var(--wash));
+  padding: clamp(14px, 3vw, 26px);
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  font: 500 .9rem/1.5 "DM Sans", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.article-chart figcaption, .chart-key, .chart-types, .chart-index, .article-chart button {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+}
+.article-chart figcaption {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin: 0;
+  text-align: left;
+  font-size: 1.08rem;
+  font-weight: 650;
+  color: var(--ink);
+}
+.article-chart small { font-weight: 500; color: var(--sub) }
+.article-chart button {
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--sub);
+  font: 550 .86rem/1.4 "DM Sans", sans-serif;
+  font-variant-numeric: tabular-nums;
+  padding: .42rem .62rem;
+  min-height: 34px;
+}
+.article-chart button:not(:disabled):hover { color: var(--ink) }
+.chart-types { background: var(--line); border-radius: 11px; padding: 3px; gap: 0 }
+.chart-types [aria-pressed="true"] {
+  background: var(--panel-strong, var(--wash));
+  color: var(--ink);
+  box-shadow: 0 1px 4px #04111e21;
+}
+.chart-types svg { width: 1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round }
+.chart-key { flex-wrap: wrap; gap: .2rem .95rem; margin: .65rem 0 .45rem }
+.chart-key button { padding-inline: 0; font-size: .93rem; text-align: left; overflow-wrap: anywhere }
+.chart-key button::before {
+  content: ""; flex: none; width: .66em; height: .66em;
+  border-radius: 50%; background: var(--series);
+}
+.chart-key button:nth-child(2)::before { border-radius: 2px }
+.chart-key button:nth-child(3)::before { border-radius: 1px; transform: rotate(45deg) }
+.chart-key button:nth-child(4)::before { border-radius: 0; clip-path: polygon(50% 0,100% 100%,0 100%) }
+.chart-key [aria-pressed="false"] { text-decoration: line-through }
+.chart-key [aria-pressed="false"]::before { background: var(--sub); opacity: .55 }
+.chart-key [aria-disabled="true"] { cursor: default }
+.chart-key b { color: var(--series); font-weight: 700; text-align: right }
+.chart-track { height: clamp(186px, 30vw, 264px); cursor: crosshair; touch-action: pan-y; user-select: none }
+.chart-track svg { width: 100%; height: 100%; display: block }
+.chart-track text { fill: var(--sub); font-size: 12px }
+.chart-track .grid { stroke: var(--line); stroke-dasharray: 3 5 }
+.chart-track .zero { stroke: var(--sub); stroke-opacity: .55 }
+.chart-track .cursor line { stroke: var(--sub); stroke-dasharray: 4 4 }
+.chart-track path { fill: none; stroke: currentColor; stroke-linejoin: round; stroke-width: 2.4 }
+.chart-track circle { fill: currentColor; stroke: var(--surface); stroke-width: 1.5 }
+.chart-track circle.selected { r: 5px; stroke-width: 2; filter: drop-shadow(0 0 4px currentColor) }
+.chart-track rect { fill: currentColor; opacity: .78 }
+.chart-track rect.selected { opacity: 1 }
+.chart-index { justify-content: center; text-align: center; margin: .5rem 0; color: var(--ink) }
+.chart-index span { min-width: 4em }
+.chart-index button { font-size: 1.15rem; min-width: 40px; justify-content: center }
+.chart-index button:not(:disabled):hover { background: var(--line) }
+.chart-index button:disabled { opacity: .35; cursor: default }
+.article-chart summary { cursor: pointer; color: var(--accent); padding-block: .5em; width: fit-content }
+.article-chart table { font-size: .9rem; margin-block: .5em }
+.article-chart table :is(td,th):not(:first-child) { text-align: right }
+.chart-source { color: var(--sub); font-size: .85rem }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-paused]) .article-chart[data-motion="fade"] .chart-track :is(rect,circle) { transition: opacity .18s, r .18s }
+  :root:not([data-paused]) .article-chart[data-motion="fade"] .chart-track > svg > g:not(.cursor) { animation: chart-in .23s ease-out }
+  :root:not([data-paused]) .article-chart[data-motion="fade"] button:not(:disabled):active { transform: scale(.97) }
+}
+@keyframes chart-in { from { opacity: .35; transform: translateY(3px) } }

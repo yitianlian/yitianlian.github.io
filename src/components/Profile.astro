@@ -1,0 +1,34 @@
+---
+import { author } from '../data/site';
+import Icon from './Icon.astro';
+
+const home = Astro.url.pathname === '/';
+const contacts = [
+  { label: 'Email', icon: 'email', url: `mailto:${author.email}` },
+  { label: 'Google Scholar', icon: 'scholar', url: author.googlescholar },
+  { label: 'GitHub', icon: 'github', url: `https://github.com/${author.github}` },
+  { label: 'X', icon: 'x', url: `https://x.com/${author.twitter}` },
+  { label: 'LinkedIn', icon: 'linkedin', url: `https://www.linkedin.com/in/${author.linkedin}` },
+];
+---
+<button class="portrait" type="button" disabled aria-label={`Show ${author.name}’s photograph`} aria-pressed="false">
+  <picture>
+    <source srcset={author.avatarWebp} type="image/webp" />
+    <img src={author.avatar} width="631" height="631" alt={author.name} fetchpriority="high" />
+  </picture>
+  <picture class="photo">
+    <source srcset={author.portraitWebp} type="image/webp" />
+    <img src={author.portrait} width="1279" height="1791" alt="" fetchpriority="low" />
+  </picture>
+</button>
+{home ? <h1>{author.name}</h1> : <a class="author" href="/">{author.name}</a>}
+<p class="meta">{author.pronouns} <span></span> <Icon name="location" /> {author.location}</p>
+<p class="intro">{author.bio}</p>
+{home && <p class="follow">Follow me on <a href={`https://x.com/${author.twitter}`}>X (Twitter)</a>, where I often share interesting thoughts.</p>}
+<div class="contacts">
+  {contacts.map(({ label, icon, url }) => (
+    <a class="glass" href={url} aria-label={label} title={label}>
+      <Icon name={icon} /><span class:list={{ sr: icon === 'x' }}>{label}</span>
+    </a>
+  ))}
+</div>

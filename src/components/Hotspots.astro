@@ -1,0 +1,35 @@
+---
+import { marked } from "marked";
+
+interface Props {
+  map: {
+    src: string;
+    alt: string;
+    width?: number;
+    height?: number;
+    caption?: string;
+    pins: { x: number; y: number; title: string; text: string }[];
+  };
+}
+
+const { map } = Astro.props;
+if (!map.pins.length || map.pins.some(({x, y}) => ![x, y].every(n => Number.isFinite(n) && n >= 0 && n <= 100))) {
+  throw new Error(`Hotspots on ${map.src} require positions in the range 0–100%.`);
+}
+---
+<figure class="annotated">
+  <div class="pin-surface">
+    <img src={map.src} alt={map.alt} loading="lazy" width={map.width} height={map.height} />
+    {map.pins.map((pin, i) => (
+      <button type="button" hidden style={`left:${pin.x}%;top:${pin.y}%`}
+        aria-label={`${i + 1} · ${pin.title}`}>{i + 1}</button>
+    ))}
+  </div>
+  {map.pins.map((pin, i) => (
+    <details>
+      <summary>{i + 1} · {pin.title}</summary>
+      <div set:html={marked.parse(pin.text, { async: false })} />
+    </details>
+  ))}
+  {map.caption && <figcaption>{map.caption}</figcaption>}
+</figure>

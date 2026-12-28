@@ -1,0 +1,21 @@
+---
+import { render } from 'astro:content';
+import { posts, studio, type Post } from '../lib/posts';
+import Article from '../layouts/Article.astro';
+
+export function getStaticPaths() {
+  return (studio ? [...posts, studio] : posts).map(post => ({
+    params: { path: post.url.slice(1,-1) },
+    props: { post },
+  }));
+}
+interface Props { post: Post }
+const { post } = Astro.props;
+Astro.locals.lang = post.lang;
+const articles = posts.filter(p => p.lang === post.lang && p.draft === post.draft);
+const index = articles.findIndex(p => p.url === post.url);
+const { Content } = await render(post.entry);
+---
+<Article post={post} previous={index >= 0 ? articles[index+1] : undefined} next={articles[index-1]}>
+  <Content />
+</Article>

@@ -1,0 +1,34 @@
+---
+import Icon from './Icon.astro';
+import { excerpt, formatDate } from '../lib/archives';
+
+interface Props {
+  entry: {
+    title: string;
+    url: string;
+    lang?: string;
+    date?: Date | string;
+    draft?: boolean;
+    minutes?: number;
+    summary?: string;
+    type?: string;
+    venue?: string;
+    location?: string;
+  };
+}
+
+const { entry } = Astro.props;
+const date = entry.date && !entry.draft ? new Date(entry.date) : null;
+---
+<div class="entry">
+  <a class="entry-title" lang={entry.lang} href={entry.url}>{entry.title} <Icon name="arrow" /></a>
+  {entry.draft && <p class="details">Draft</p>}
+  {date && (
+    <p class="details">
+      {entry.minutes != null && (entry.minutes < 1 ? 'less than 1 minute read · ' : Math.ceil(entry.minutes) + ' min read · ')}
+      {entry.venue ? 'Date' : 'Published'}: <time datetime={date.toISOString()}>{formatDate(date)}</time>
+    </p>
+  )}
+  {entry.venue && <p>{[entry.type, entry.venue, entry.location].filter(Boolean).join(', ')}</p>}
+  {entry.summary && <div class="excerpt" lang={entry.lang}>{excerpt(entry.summary)}</div>}
+</div>

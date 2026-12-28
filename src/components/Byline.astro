@@ -1,0 +1,22 @@
+---
+import type { Post } from '../lib/posts';
+import { formatDate } from '../lib/archives';
+
+interface Props {
+  post: Post;
+  full?: boolean;
+}
+const { post, full = false } = Astro.props;
+---
+<div class="byline">
+  {post.starred && <span class="star" aria-label="Featured" role="img">✦</span>}
+  <span>{post.section}</span>
+  {post.draft
+    ? <span class="draft">{post.lang.startsWith('zh') ? '草稿' : 'Draft'}</span>
+    : <time datetime={post.date.toISOString()}>{formatDate(post.date)}</time>}
+  {full && <span>{post.lang.startsWith('zh')
+    ? '约 ' + Math.max(1, post.minutes) + ' 分钟'
+    : post.minutes < 1 ? 'less than 1 minute read' : post.minutes + ' min read'}</span>}
+  {post.translation && <span>{post.lang.startsWith('zh') ? '中文' : 'EN'}</span>}
+  {post.updated && <span>Updated {formatDate(post.updated)}</span>}
+</div>

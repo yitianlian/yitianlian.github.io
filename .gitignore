@@ -1,18 +1,24 @@
-# Ignore the contents of the _site directory and other cache directories
 _site/
 .sass-cache/
-
-# Ignore the directory for local files during development
-local/
-
-# Ignore the Gemfile that is generated
+.jekyll-cache/
+.jekyll-metadata
+.bundle/
 Gemfile.lock
+local/
+/vendor/
+node_modules/
+.DS_Store
+.omx/
 
-# Ingore files created by npm
-node_modules
-package-lock.json
-vendor
+# Local media paired with unpublished imports
+/_draft_media/
 
 # Keep project-local agent skills out of Git
 /.agents/skills/
 /.agents/skill-sources/
+
+# Astro outputs and private working drafts
+/.astro/
+/dist/
+/drafts/
+/_drafts/

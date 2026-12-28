@@ -1,0 +1,13 @@
+---
+const home = Astro.url.pathname === '/';
+---
+<div class="scenery" aria-hidden="true">
+  <div class="landscape"></div>
+  {home && (
+    <>
+      <canvas class="water"></canvas>
+      <div class="meteor"></div>
+      <div class="flock">{Array.from({ length: 5 }, () => <i></i>)}</div>
+    </>
+  )}
+</div>

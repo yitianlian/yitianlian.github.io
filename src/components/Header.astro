@@ -1,0 +1,28 @@
+---
+import { site, navigation } from '../data/site';
+import Icon from './Icon.astro';
+
+interface Props { journal: boolean }
+const { journal } = Astro.props;
+const path = Astro.url.pathname;
+const active = journal ? '/blog/' : path.startsWith('/talks/') ? '/talks/' : path;
+---
+<header class="masthead">
+  <a class="signature" href="/" aria-label={site.title}>
+    <svg viewBox="0 0 88 60" fill="currentColor" aria-hidden="true">
+      <path d="M43 18c6-9 5-14-1-13C26 7 3 33 6 43c3 12 36-7 55-22C44 37 17 55 7 49-8 40 24 3 42 2c10-1 10 8 2 17-5 6-9 7-9 5 0-1 6-5 8-6Z"/>
+      <path d="M51 12c-1 1 3 16 7 24 6 13 15 18 26 14-10 8-23 4-30-9-5-10-7-24-6-27 1-3 4-4 3-2Z"/>
+      <path d="M31 54C41 39 67 10 79 6c2-1 4 1 2 2-17 10-37 32-46 45-3 5-6 5-4 1Z"/>
+    </svg>
+  </a>
+  <nav class="navigation glass" aria-label="Main navigation">
+    {navigation.map(({ title, url }) => (
+      <a href={url} aria-current={active === url ? 'page' : undefined}>{title}</a>
+    ))}
+  </nav>
+  <div class="controls">
+    <button type="button" hidden class="glass round theme" aria-label="Switch to light mode" title="Switch to light mode">
+      <Icon name="moon" /><Icon name="sun" />
+    </button>
+  </div>
+</header>

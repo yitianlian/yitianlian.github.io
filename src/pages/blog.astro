@@ -1,0 +1,50 @@
+---
+import Base from '../layouts/Base.astro';
+import Byline from '../components/Byline.astro';
+import Tide from '../components/Tide.astro';
+import Constellation from '../components/Constellation.astro';
+import Icon from '../components/Icon.astro';
+import { preview, studio } from '../lib/posts';
+import { excerpt, stories } from '../lib/archives';
+
+const sections = [...new Set(stories.map(post => post.section))].sort();
+---
+<Base title="Blog posts" journal noindex={preview}>
+  <div class="journal-index">
+    <header class="journal-title">
+      <h1>Blog posts</h1>
+      <Tide />
+    <Constellation />
+    </header>
+    <div class="journal-tools">
+      <label class="search" hidden>
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input type="search" aria-label="Search posts and tags" placeholder="Search posts" autocomplete="off" />
+      </label>
+      {studio && <a href="/studio/">样刊</a>}
+      <a href="/feed.xml">Feed</a>
+      <a href="/year-archive/">Archive <Icon name="arrow" /></a>
+    </div>
+    {sections.length > 1 && (
+      <div class="filters" role="group" aria-label="Filter posts" hidden>
+        <button type="button" data-section="" aria-pressed="true">All</button>
+        {sections.map(section => (
+          <button type="button" data-section={section} aria-pressed="false">{section}</button>
+        ))}
+      </div>
+    )}
+    <div class="stories">
+      {stories.map(post => (
+        <a class="story" href={post.url} data-section={post.section} data-tags={post.tags.join(' ')}>
+          {post.cover && <img src={post.cover} alt={post.cover_alt ?? ''} width="320" height="200" loading="lazy" />}
+          <div>
+            <Byline post={post} />
+            <h2 lang={post.lang}>{post.title} <Icon name="arrow" /></h2>
+            <p lang={post.lang}>{excerpt(post.summary)}</p>
+          </div>
+        </a>
+      ))}
+      <p class="empty" role="status" hidden={stories.length > 0}>No matching posts.</p>
+    </div>
+  </div>
+</Base>

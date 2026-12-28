@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" fill="none">
+  <defs>
+    <radialGradient id="deep" cx=".82" cy="0" r="1.1">
+      <stop stop-color="#196eab"/><stop offset=".72" stop-color="#092348"/><stop offset="1" stop-color="#07162b"/>
+    </radialGradient>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#aedfff" opacity=".45"/></pattern>
+    <path id="strand" d="M-20 125C110 65 195 352 322 209S519 52 660 178"/>
+    <g id="group" stroke="#78e6ff" stroke-width="1.6">
+      <use href="#strand"/><use href="#strand" y="10"/><use href="#strand" y="20"/>
+      <use href="#strand" y="30"/><use href="#strand" y="40"/><use href="#strand" y="50"/>
+    </g>
+    <g id="star" fill="white"><path d="M0-19Q1.5-1.5 16 0Q1.5 1.5 0 19Q-1.5 1.5-16 0Q-1.5-1.5 0-19"/><circle r="25" stroke="#aee9ff" fill="none" opacity=".5"/></g>
+  </defs>
+  <path fill="url(#deep)" d="M0 0h640v400H0z"/><path fill="url(#grid)" d="M0 0h640v400H0z"/>
+  <g opacity=".4"><use href="#group" transform="rotate(15 320 200)"/><use href="#group" transform="rotate(-14 320 200)"/></g>
+  <use href="#group"/><use href="#group" opacity=".48" transform="translate(0 415) scale(1 -1)"/>
+  <use href="#star" x="112" y="167"/><use href="#star" x="320" y="209"/><use href="#star" x="514" y="107"/>
+</svg>

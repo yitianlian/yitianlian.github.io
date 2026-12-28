@@ -1,0 +1,8 @@
+---
+import type { talks } from '../data/site';
+interface Props { talk: (typeof talks)[number] }
+const { talk } = Astro.props;
+const date = new Date(talk.date).toLocaleDateString('en-US', { timeZone: 'UTC', dateStyle: 'long' });
+---
+<p class="details">Date: <time datetime={talk.date}>{date}</time></p>
+<p>{talk.type}, {talk.venue}, {talk.location}</p>

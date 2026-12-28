@@ -1,0 +1,85 @@
+---
+import ArticleAssets from "./ArticleAssets.astro";
+interface Props {
+  chart: {
+    title: string;
+    type?: string;
+    motion?: string;
+    axis?: string;
+    unit?: string;
+    labels: (string | number)[];
+    series: { name: string; values: (number | null)[] }[];
+    source?: string;
+    source_url?: string;
+  };
+}
+const { chart } = Astro.props;
+const { title, type = "line", labels, series, unit, source, source_url } = chart;
+const zh = Astro.locals.lang?.startsWith("zh");
+if (!title.trim() || !["bar", "line"].includes(type) || labels.length === 0 ||
+    labels.some(label => label == null || !String(label).trim()) ||
+    series.length < 1 || series.length > 4 || series.some(line =>
+      !line.name.trim() || line.values.length !== labels.length ||
+      line.values.some(value => value !== null && !Number.isFinite(value))) ||
+    !series.some(line => line.values.some(Number.isFinite))) {
+  throw new Error(`Invalid chart "${title}". Use labeled points and 1–4 matching numeric series, with null for missing values.`);
+}
+---
+<ArticleAssets name="chart" />
+<figure class="article-chart" data-type={type} data-motion={chart.motion ?? "fade"} lang={zh ? "zh" : "en"}>
+  <figcaption>
+    <span>{title}{unit && <small>({unit})</small>}</span>
+    <span class="chart-types" hidden>
+      <button type="button" data-type="line">
+        <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 14 7 7l4 3 5-7"/></svg>
+        {zh ? "折线" : "Line"}
+      </button>
+      <button type="button" data-type="bar">
+        <svg viewBox="0 0 18 18" aria-hidden="true"><path stroke-width="3" d="M4 15V9m5 6V3m5 12V6"/></svg>
+        {zh ? "柱状" : "Bar"}
+      </button>
+    </span>
+  </figcaption>
+  <div class="chart-plot" hidden>
+    <div class="chart-key">
+      {series.map((line, i) => (
+        <button type="button" aria-pressed="true" data-count={line.values.length} style={`--series:var(--viz-${i + 1})`}>
+          <span>{line.name}</span><b></b>
+        </button>
+      ))}
+    </div>
+    <div class="chart-track" role="slider" tabindex="0" aria-label={title} aria-valuemin="1" aria-valuemax={labels.length}>
+      <svg aria-hidden="true"></svg>
+    </div>
+    <div class="chart-index">
+      <button type="button" aria-label={zh ? "上一项" : "Previous point"}>←</button>
+      <span></span>
+      <button type="button" aria-label={zh ? "下一项" : "Next point"}>→</button>
+    </div>
+  </div>
+  <details open>
+    <summary>{zh ? "原始数据" : "View data"}</summary>
+    <table>
+      <caption class="sr">{title}{unit && ` (${unit})`}</caption>
+      <thead>
+        <tr>
+          <th scope="col">{chart.axis ?? title}</th>
+          {series.map(line => <th scope="col">{line.name}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {labels.map((label, i) => (
+          <tr>
+            <th scope="row">{label}</th>
+            {series.map(line => <td>{line.values[i] ?? "—"}</td>)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </details>
+  {source && (
+    <div class="chart-source">
+      {zh ? "来源" : "Source"} · {source_url ? <a href={source_url}>{source}</a> : source}
+    </div>
+  )}
+</figure>

@@ -1,0 +1,81 @@
+---
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Scene from '../components/Scene.astro';
+import { site, author } from '../data/site';
+
+interface Props {
+  title: string;
+  lang?: string;
+  journal?: boolean;
+  article?: boolean;
+  translation?: string;
+  summary?: string;
+  cover?: string;
+  noindex?: boolean;
+}
+const {
+  title, lang = 'en', article = false, journal = article, translation,
+  summary = site.description, cover = author.avatar, noindex = false,
+} = Astro.props;
+const home = Astro.url.pathname === '/';
+const pageTitle = title ? `${title} - ${site.title}` : site.title;
+const canonical = new URL(Astro.url.pathname, site.url);
+---
+<!doctype html>
+<html lang={lang} data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={summary} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+    {translation && <link rel="alternate" hreflang={lang.startsWith('zh') ? 'en' : 'zh-CN'} href={new URL(translation, site.url)} />}
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:site_name" content={site.title} />
+    <meta property="og:description" content={summary} />
+    <meta property="og:url" content={canonical.href} />
+    <meta property="og:image" content={new URL(cover, site.url).href} />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    <link rel="alternate" type="application/atom+xml" href="/feed.xml" title={`${site.title} Feed`} />
+    <link rel="icon" href="/images/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/images/apple-touch-icon-180x180.png" />
+    <link rel="manifest" href="/images/manifest.json" />
+    <script is:inline>
+      try {
+        if (localStorage.theme === 'dark') document.documentElement.dataset.theme = 'dark';
+        if (localStorage.motion === 'off') document.documentElement.dataset.paused = '';
+      } catch {}
+    </script>
+    <link rel="preload" href="/assets/fonts/dmsans.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/assets/css/site.css" />
+    {journal ? <link rel="stylesheet" href="/assets/css/blog.css" /> : (
+      <style is:inline>
+        :root { --landscape: url("/images/ocean.webp") }
+        [data-theme="dark"] { --landscape: url("/images/starlight.webp") }
+        @media (max-aspect-ratio: 4/5) {
+          :root { --landscape: url("/images/ocean-mobile.webp") }
+          [data-theme="dark"] { --landscape: url("/images/starlight-mobile.webp") }
+        }
+      </style>
+    )}
+    {article && <link rel="stylesheet" href="/assets/css/reading.css" />}
+    <script is:inline type="module" src="/assets/js/site.js"></script>
+    {home && <script is:inline type="module" src="/assets/js/home.js"></script>}
+    {Astro.url.pathname === '/blog/' && <script is:inline type="module" src="/assets/js/blog.js"></script>}
+    <slot name="head" />
+    {article && <script is:inline defer src="/assets/js/post.js"></script>}
+    {home && <script is:inline type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org', '@type': 'Person', name: author.name, url: canonical.href,
+    })} />}
+  </head>
+  <body id="top" class={home ? 'home' : journal ? 'journal' : 'inner'}>
+    <a class="skip" href="#main">Skip to content</a>
+    {!journal && <Scene />}
+    <Header journal={journal} />
+    <main id="main"><slot /></main>
+    <Footer />
+  </body>
+</html>

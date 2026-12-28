@@ -1,0 +1,18 @@
+---
+import AcademicArchive from '../layouts/AcademicArchive.astro';
+import { Content, getHeadings } from '../data/terms.md';
+
+const headings = getHeadings();
+---
+<AcademicArchive title="Terms and Privacy Policy">
+  <nav class="toc" aria-label="Table of contents">
+    <ul id="markdown-toc">
+      {headings.map(({ depth, slug, text }) => (
+        <li style={{ marginInlineStart: `${depth - 2}em` }}>
+          <a href={`#${slug}`} id={`markdown-toc-${slug}`}>{text}</a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+  <Content />
+</AcademicArchive>

@@ -1,0 +1,31 @@
+---
+interface Props {
+  lang: string;
+  translation?: string;
+}
+const { lang, translation } = Astro.props;
+const zh = lang.startsWith("zh");
+---
+<div class="reading-tools">
+  <a class="return" href="/blog/">← {zh ? "博客" : "Blog posts"}</a>
+  <div class="reading-actions">
+    {translation && (
+      <a class="lang-switch" href={translation} hreflang={zh ? "en" : "zh-CN"}>{zh ? "English" : "中文"}</a>
+    )}
+    <details class="reader" hidden>
+      <summary><span>Aa</span> {zh ? "阅读设置" : "Reading settings"}</summary>
+      <div class="reader-panel">
+        <div class="segment" role="group" aria-label={zh ? "字号" : "Text size"} data-pref="size">
+          <button type="button" value="small">{zh ? "小号" : "Small"}</button>
+          <button type="button" value="default">{zh ? "标准" : "Default"}</button>
+          <button type="button" value="large">{zh ? "大号" : "Large"}</button>
+        </div>
+        <div class="segment" role="group" aria-label={zh ? "字体" : "Typeface"} data-pref="face">
+          <button type="button" value="default">{zh ? "原文" : "Auto"}</button>
+          <button type="button" value="sans">{zh ? "黑体" : "Sans"}</button>
+          <button type="button" value="serif">{zh ? "宋体" : "Serif"}</button>
+        </div>
+      </div>
+    </details>
+  </div>
+</div>

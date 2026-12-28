@@ -1,0 +1,14 @@
+---
+import AcademicArchive from '../../layouts/AcademicArchive.astro';
+import Icon from '../../components/Icon.astro';
+import TalkDetails from '../../components/TalkDetails.astro';
+import { talks } from '../../data/site';
+---
+<AcademicArchive title="Talks and presentations">
+  {talks.map((talk) => (
+    <div class="entry">
+      <a class="entry-title" href={talk.url}>{talk.title} <Icon name="arrow" /></a>
+      <TalkDetails talk={talk} />
+    </div>
+  ))}
+</AcademicArchive>

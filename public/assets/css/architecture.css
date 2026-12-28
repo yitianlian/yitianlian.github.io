@@ -1,0 +1,193 @@
+/* A shared 600 × 380 coordinate system for paths, with unscaled HTML labels. */
+.architecture {
+  --frame: clamp(12px, 3vw, 22px);
+  container-type: inline-size;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  font: 450 1rem/1.6 var(--sans);
+  text-autospace: no-autospace;
+  text-wrap: wrap;
+}
+.architecture > figcaption {
+  display: flex;
+  gap: .7rem;
+  align-items: center;
+  padding: 17px var(--frame);
+  color: var(--ink);
+  margin: 0;
+  text-align: left;
+  font-size: 1.09rem;
+  font-weight: 620;
+  line-height: 1.35;
+}
+.architecture > figcaption small {
+  flex: none;
+  font-size: .8rem;
+  color: var(--viz-1);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .04em;
+}
+.architecture button {
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--sub);
+}
+.architecture button:enabled:hover { color: var(--ink) }
+.architecture .flow-play {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: .55em;
+  margin-left: auto;
+  border-radius: 30px;
+  padding: 7px 14px;
+  font-size: .86rem;
+  color: var(--viz-1);
+  background: color-mix(in srgb, var(--viz-1) 10%, transparent);
+}
+.flow-play b { font-weight: 570 }
+.flow-play span { width: 10px; height: 11px; background: currentColor; clip-path: polygon(8% 0,100% 50%,8% 100%) }
+.flow-play.playing span { clip-path: polygon(0 0,33% 0,33% 100%,67% 100%,67% 0,100% 0,100% 100%,0 100%) }
+.flow-variants, .flow-steps { display: flex; align-items: stretch; gap: 3px }
+.flow-variants {
+  margin: 0 var(--frame) 12px;
+  background: var(--wash);
+  padding: 4px;
+  border-radius: 14px;
+}
+.flow-variants button, .flow-steps button {
+  flex: 1;
+  min-height: 38px;
+  padding: .45em .2em;
+  border-radius: 10px;
+  font-size: .91rem;
+  font-weight: 520;
+}
+.flow-variants button[aria-pressed="true"] { color: var(--ink); background: var(--panel-strong) }
+.flow-name { display: block; padding: 0 var(--frame) .6em }
+.architecture[data-ready] .flow-name { display: none }
+.flow-map {
+  position: relative;
+  height: 380px;
+  isolation: isolate;
+  margin-inline: 10px;
+  border-radius: 13px;
+  background: radial-gradient(circle, var(--line) .8px, transparent 1px) center / 18px 18px, var(--wash);
+}
+.flow-zone {
+  position: absolute;
+  border: 1px dashed color-mix(in srgb, var(--sub) 48%, transparent);
+  background: color-mix(in srgb, var(--panel-strong) 23%, transparent);
+  border-radius: 14px;
+  padding: 6px 12px;
+  font: 500 .78rem/1.4 var(--sans);
+  color: var(--sub);
+}
+.flow-map > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }
+.flow-map [data-edge] { color: var(--trace) }
+.architecture[data-ready] [data-edge]:not(.active) { color: var(--sub) }
+.wire, .pulse { fill: none; stroke: currentColor; vector-effect: non-scaling-stroke }
+.wire { stroke-width: 1.6px }
+[data-ready] g:not(.active) .wire { opacity: .6 }
+.active .wire { stroke-width: 2.3px }
+.blocked .wire { marker-end: none; stroke-dasharray: 4 4 }
+.pulse { display: none; stroke-linecap: round; stroke-width: 5px }
+.flow-label {
+  position: absolute;
+  translate: -50% -50%;
+  padding: 0 .42em;
+  border-radius: 6px;
+  background: var(--wash);
+  font-size: .78rem;
+  font-weight: 540;
+  white-space: nowrap;
+}
+.flow-label.blocked { color: var(--viz-2); font-weight: 650; box-shadow: 0 0 0 1px currentColor }
+.flow-label.blocked::before { content: "× "; font-weight: 800 }
+.flow-label.blocked::after { content: "阻塞" }
+.architecture :focus-visible { outline-offset: 2px }
+.flow-map .flow-node {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .8rem;
+  position: absolute;
+  translate: -50% -50%;
+  width: min(40%,230px);
+  height: 76px;
+  padding: 3px 6px;
+  border: 1px solid color-mix(in srgb, var(--trace) 40%, var(--panel));
+  background: var(--panel);
+  border-radius: 13px;
+  text-align: left;
+  color: var(--ink);
+}
+.flow-node:disabled { cursor: default }
+.flow-node.wide { width: min(78%,320px) }
+.flow-node .icon { width: 25px; height: 25px; color: var(--trace); stroke-width: 1.6 }
+.flow-node b, .flow-node small { display: block; line-height: 1.3 }
+.flow-node b { font-weight: 620 }
+.flow-node small { font-size: .8rem; color: var(--sub); margin-top: 4px }
+.flow-node.active, .flow-node:enabled:hover {
+  border-color: var(--trace);
+  background: color-mix(in srgb, var(--trace) 12%, var(--panel));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--trace) 9%, transparent);
+}
+.flow-steps { margin: 16px var(--frame) 0 }
+.flow-steps button { border-radius: 0; border-top: 3px solid var(--line); padding: 9px 0 5px }
+.flow-steps button[aria-pressed="true"] { border-color: var(--viz-1); color: var(--viz-1); font-weight: 650 }
+.prose .flow-notes {
+  margin: .35em var(--frame) 1.2em;
+  font-size: .95rem;
+  color: var(--text);
+  padding-left: 1.25em;
+  line-height: 1.65;
+}
+.flow-notes li strong { display: block }
+.flow-notes a { white-space: nowrap; font-size: .93em }
+.prose [data-ready] .flow-notes { display: grid; list-style: none; padding: 0 }
+.prose [data-ready] .flow-notes li { grid-area: 1 / 1; margin: 0 }
+[data-ready] .flow-notes li[aria-hidden="true"] { visibility: hidden }
+[data-ready] .flow-notes strong { display: none }
+@container (max-width: 490px) {
+  .architecture > figcaption { padding-block: 13px; gap: .4rem; font-size: 1rem; flex-wrap: wrap }
+  .architecture > figcaption small { font-size: .73rem }
+  .architecture .flow-play { font-size: .78rem; padding: 7px 9px }
+  .flow-map { margin-inline: 5px }
+  /* Preserve the width of arrowheads when the viewBox compresses horizontally. */
+  .flow-map marker { overflow: visible }
+  .flow-map marker path { transform: scaleY(1.65); transform-origin: center; transform-box: fill-box }
+  .flow-map .flow-node { flex-direction: column; gap: 3px; font-size: .88rem; text-align: center; padding: 2px }
+  .flow-node small { margin-top: 1px; font-size: .74rem }
+  .flow-node .icon { width: 20px; height: 20px }
+  .flow-label { font-size: .72rem; padding-inline: .22em }
+  .flow-zone { font-size: .73rem; padding-inline: 8px }
+  .flow-steps { margin-inline: 9px }
+  .flow-steps button { font-size: .8rem }
+  .flow-variants button { font-size: .84rem }
+}
+@container (max-width: 346px) {
+  .architecture > figcaption { flex-wrap: nowrap; font-size: .91rem }
+  .architecture .flow-play { width: 35px; height: 35px; justify-content: center }
+  .flow-play b { position: absolute; clip-path: inset(50%); width: 1px; height: 1px }
+}
+@container (max-width: 305px) {
+  .flow-steps button { font-size: .75rem; letter-spacing: -.03em }
+  .flow-map .flow-node { font-size: .81rem }
+  .flow-node small { font-size: .7rem }
+}
+@media (prefers-reduced-motion:no-preference) {
+  :root:not([data-paused]) .flow-node { transition: background-color .25s, border-color .25s, box-shadow .25s }
+  :root:not([data-paused]) .flow-map .active:not(.blocked) .pulse {
+    display: block;
+    stroke-dasharray: 6 96;
+    animation: pass-message .8s ease-in-out var(--delay) both;
+  }
+}
+@keyframes pass-message {
+  from { stroke-dashoffset: 6; opacity: 0 }
+  15%,75% { opacity: 1 }
+  to { stroke-dashoffset: -96; opacity: 0 }
+}

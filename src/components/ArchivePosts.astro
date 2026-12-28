@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+import ArchiveEntry from './ArchiveEntry.astro';
+import { preview, slugify, type Post } from '../lib/posts';
+import { stories } from '../lib/archives';
+
+interface Props {
+  by: 'tags' | 'section' | 'year';
+  title: string;
+}
+const { by, title } = Astro.props;
+const groups = new Map<string, { label: string; entries: Post[] }>();
+for (const post of stories) {
+  const labels = by === 'tags' ? post.tags : by === 'section' ? [post.section]
+    : [post.draft ? 'Drafts' : String(post.date.getUTCFullYear())];
+  // Distinct spellings can map to the same anchor. Use one heading per ID.
+  for (const label of labels) {
+    const id = slugify(label);
+    const group = groups.get(id) ?? { label, entries: [] };
+    if (group.entries.at(-1) !== post) group.entries.push(post);
+    groups.set(id, group);
+  }
+}
+const sections = [...groups];
+if (by === 'tags') sections.sort((a, b) => a[1].label.localeCompare(b[1].label, 'en'));
+---
+<Base title={title} journal noindex={preview}>
+  <div class="journal-index">
+    <a class="return" href="/blog/">← Blog posts</a>
+    <h1>{title}</h1>
+    {sections.map(([id, { label, entries }]) => (
+      <Fragment>
+        <h2 id={id}>{label}</h2>
+        {entries.map(entry => <ArchiveEntry entry={entry} />)}
+      </Fragment>
+    ))}
+  </div>
+</Base>

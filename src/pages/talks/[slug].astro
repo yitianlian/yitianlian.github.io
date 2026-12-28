@@ -1,0 +1,24 @@
+---
+import AcademicArchive from '../../layouts/AcademicArchive.astro';
+import TalkDetails from '../../components/TalkDetails.astro';
+import { site, talks } from '../../data/site';
+
+export function getStaticPaths() {
+  return talks.map(talk => ({
+    params: { slug: talk.url.split('/')[2] },
+    props: { talk },
+  }));
+}
+
+const { talk } = Astro.props;
+const share = encodeURIComponent(new URL(talk.url, site.url).href);
+---
+<AcademicArchive title={talk.title}>
+  <TalkDetails talk={talk} />
+  <nav class="share" aria-label="Share on">
+    <a href={`https://bsky.app/intent/compose?text=${share}`}>Bluesky</a>
+    <a href={`https://www.facebook.com/sharer/sharer.php?u=${share}`}>Facebook</a>
+    <a href={`https://www.linkedin.com/shareArticle?mini=true&url=${share}`}>LinkedIn</a>
+    <a href={`https://x.com/intent/post?text=${share}`}>X (formerly Twitter)</a>
+  </nav>
+</AcademicArchive>

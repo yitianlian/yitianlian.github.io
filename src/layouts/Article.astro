@@ -1,0 +1,69 @@
+---
+import Base from "./Base.astro";
+import Byline from "../components/Byline.astro";
+import Figure from "../components/Figure.astro";
+import ReadingTools from "../components/ReadingTools.astro";
+import { author, site } from "../data/site";
+import { slugify, type Post } from "../lib/posts";
+
+interface Props {
+  post: Post;
+  previous?: Post;
+  next?: Post;
+}
+
+const { post, previous, next } = Astro.props;
+const zh = post.lang.startsWith("zh");
+const share = encodeURIComponent(new URL(post.url, site.url).href);
+const draft = post.draft || post.studio;
+---
+<Base title={post.title} lang={post.lang} journal article translation={post.translation}
+  summary={post.summary} cover={post.cover} noindex={draft}>
+  <article class:list={["story-page", { essay: post.section === "Humanities", note: post.section === "Notes" }]}>
+    <ReadingTools lang={post.lang} translation={post.translation} />
+    <header>
+      {post.studio
+        ? <p class="specimen-label">✦　排版与交互样刊　 /　仅本地预览</p>
+        : <Byline post={post} full />}
+      <h1 class:list={{ "long-title": zh && post.title.length > 36 }}>{post.title}</h1>
+      {post.cover && post.show_cover !== false && (
+        <Figure src={post.cover} alt={post.cover_alt ?? ""} caption={post.caption} cover />
+      )}
+    </header>
+    {post.toc !== false && (
+      <nav class="outline" aria-label={zh ? "文章目录" : "Table of contents"} hidden>
+        <details>
+          <summary>{zh ? "目录" : "On this page"}</summary>
+          <ol></ol>
+        </details>
+      </nav>
+    )}
+    <div class="prose"><slot /></div>
+    {post.tags.length > 0 && (
+      <p class="tags">{zh ? "标签" : "Tags:"}
+        {post.tags.map(tag => <a href={`/tags/#${slugify(tag)}`}>{tag}</a>)}
+      </p>
+    )}
+    {post.discussion?.startsWith("https://") ? (
+      <p class="discussion"><a href={post.discussion}>{zh ? "参与讨论" : "Join the discussion"} ↗</a></p>
+    ) : post.feedback === "email" && (
+      <p class="discussion">
+        <a href={`mailto:${author.email}?subject=${encodeURIComponent(post.title)}`}>{zh ? "给作者写信" : "Email the author"} ↗</a>
+      </p>
+    )}
+    {!draft && (
+      <nav class="share" aria-label={zh ? "分享" : "Share on"}>
+        <a href={`https://bsky.app/intent/compose?text=${share}`}>Bluesky</a>
+        <a href={`https://www.facebook.com/sharer/sharer.php?u=${share}`}>Facebook</a>
+        <a href={`https://www.linkedin.com/shareArticle?mini=true&url=${share}`}>LinkedIn</a>
+        <a href={`https://x.com/intent/post?text=${share}`}>X (formerly Twitter)</a>
+      </nav>
+    )}
+    {(previous || next) && (
+      <nav class="adjacent" aria-label={zh ? "更多文章" : "More posts"}>
+        {previous && <a rel="prev" href={previous.url}><span>← {zh ? "上一篇" : "Older"}</span>{previous.title}</a>}
+        {next && <a rel="next" href={next.url}><span>{zh ? "下一篇" : "Newer"} →</span>{next.title}</a>}
+      </nav>
+    )}
+  </article>
+</Base>
