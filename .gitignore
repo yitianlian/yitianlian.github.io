@@ -12,3 +12,7 @@ Gemfile.lock
 node_modules
 package-lock.json
 vendor
+
+# Keep project-local agent skills out of Git
+/.agents/skills/
+/.agents/skill-sources/
