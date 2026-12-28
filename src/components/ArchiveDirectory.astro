@@ -2,7 +2,7 @@
 import AcademicArchive from '../layouts/AcademicArchive.astro';
 import ArchiveEntry from './ArchiveEntry.astro';
 import { talks } from '../data/site';
-import { pages, published } from '../lib/archives';
+import { pages, publishedStories } from '../lib/archives';
 
 interface Props {
   mode: 'pages' | 'collections' | 'sitemap';
@@ -26,7 +26,7 @@ const title = { pages: 'Page Archive', collections: 'Posts by Collection', sitem
   {mode === 'sitemap' && (
     <Fragment>
       <h2>Posts</h2>
-      {published.map(entry => <ArchiveEntry entry={entry} />)}
+      {publishedStories.map(entry => <ArchiveEntry entry={entry} />)}
     </Fragment>
   )}
   {mode !== 'pages' && (

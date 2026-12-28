@@ -7,7 +7,7 @@ export function addFeedContent({ dir }) {
   const file = new URL('feed.xml', dir);
   const feed = load(readFileSync(file, 'utf8'), { xml: true });
   feed('entry').each((_, entry) => {
-    const url = new URL(feed(entry).find('link').attr('href'));
+    const url = new URL(feed(entry).find('link').first().attr('href'));
     const page = new URL(url.pathname.slice(1) + 'index.html', dir);
     const $ = load(readFileSync(page, 'utf8'));
     const body = $('.story-page .prose');

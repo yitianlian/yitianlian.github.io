@@ -23,7 +23,7 @@ def article(page):
     page.goto(HOST + "/blog/", wait_until="networkidle")
     search = page.locator(".search input")
     search.fill("SGLang")
-    post = page.locator('.story[href="/posts/2025/04/SGLang-veRL-Server/"]')
+    post = page.locator('.story-link[href="/posts/2025/04/SGLang-veRL-Server/"]')
     expect(post).to_be_visible()
     post.click()
     expect(page.locator(".architecture[data-ready]")).to_have_count(3)

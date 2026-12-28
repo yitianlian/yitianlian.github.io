@@ -14,7 +14,7 @@ const sections = [...new Set(stories.map(post => post.section))].sort();
     <header class="journal-title">
       <h1>Blog posts</h1>
       <Tide />
-    <Constellation />
+      <Constellation />
     </header>
     <div class="journal-tools">
       <label class="search" hidden>
@@ -35,14 +35,14 @@ const sections = [...new Set(stories.map(post => post.section))].sort();
     )}
     <div class="stories">
       {stories.map(post => (
-        <a class="story" href={post.url} data-section={post.section} data-tags={post.tags.join(' ')}>
+        <article class="story" data-section={post.section} data-search={[...post.tags, post.translatedText].join(' ')}>
           {post.cover && <img src={post.cover} alt={post.cover_alt ?? ''} width="320" height="200" loading="lazy" />}
           <div>
             <Byline post={post} />
-            <h2 lang={post.lang}>{post.title} <Icon name="arrow" /></h2>
+            <h2 lang={post.lang}><a class="story-link" href={post.url}>{post.title} <Icon name="arrow" /></a></h2>
             <p lang={post.lang}>{excerpt(post.summary)}</p>
           </div>
-        </a>
+        </article>
       ))}
       <p class="empty" role="status" hidden={stories.length > 0}>No matching posts.</p>
     </div>

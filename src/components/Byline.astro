@@ -17,6 +17,8 @@ const { post, full = false } = Astro.props;
   {full && <span>{post.lang.startsWith('zh')
     ? '约 ' + Math.max(1, post.minutes) + ' 分钟'
     : post.minutes < 1 ? 'less than 1 minute read' : post.minutes + ' min read'}</span>}
-  {post.translation && <span>{post.lang.startsWith('zh') ? '中文' : 'EN'}</span>}
+  {post.translation && !full && (
+    <span class="story-languages"><a href={post.url} hreflang="en">EN</a> / <a lang="zh-CN" hreflang="zh-CN" href={post.translation}>中文</a></span>
+  )}
   {post.updated && <span>Updated {formatDate(post.updated)}</span>}
 </div>

@@ -13,7 +13,7 @@
 }
 .journal main { flex: 1; padding: calc(var(--bar) + 46px) 0 80px }
 .journal-index, .story-page, .journal .colophon {
-  width: min(896px, 100% - 60px);
+  width: min(980px, 100% - 60px);
   margin: 0 auto;
   overflow-wrap: anywhere;
 }
@@ -95,8 +95,12 @@
 }
 .filters button { border: none; border-radius: 22px; background: none; padding: 5px 12px }
 .filters button[aria-pressed=true] { color: var(--ink); background: var(--line) }
+.story-link { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; text-decoration: none }
+.story-link::after { content: ""; position: absolute; inset: 0 }
+.story-languages a { position: relative; z-index: 1; color: var(--accent); text-decoration: none; padding-block: .4em }
+.story-languages a:hover { text-decoration: underline }
 .story {
-  text-decoration: none;
+  position: relative;
   display: flex;
   align-items: center;
   gap: 34px;
@@ -128,7 +132,7 @@
 }
 .byline .draft { color: var(--accent); font-weight: 650 }
 .byline .star { color: var(--accent); font-size: 1.2rem }
-.byline :not(.star) + *::before { content: "·"; margin-right: .6em }
+.byline > :not(.star) + *::before { content: "·"; margin-right: .6em }
 .empty { margin: 3em 0 }
 
 .journal-tools a:hover, .return:hover, .story:hover h2, .filters button:hover { color: var(--accent) }

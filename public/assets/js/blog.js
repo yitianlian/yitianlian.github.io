@@ -3,7 +3,7 @@ const search = document.querySelector('.search input');
 const sections = document.querySelectorAll('.filters button');
 const stories = Array.from(document.querySelectorAll('.story'), link => ({
   link,
-  text: (link.textContent + ' ' + link.dataset.tags).toLowerCase()
+  text: (link.textContent + ' ' + link.dataset.search).toLowerCase()
 }));
 const empty = document.querySelector('.empty');
 const url = new URL(location.href);

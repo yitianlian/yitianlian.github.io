@@ -26,7 +26,7 @@ const sitemap = load(read('sitemap.xml'), {xml:true});
 const locations = sitemap('loc').toArray().map(el => sitemap(el).text());
 const links = feed('entry link').toArray().map(el => feed(el).attr('href'));
 assert(locations.length && links.length, 'Empty feed or sitemap');
-assert.equal(feed('entry content').length, links.length, 'Missing article bodies in feed');
+assert.equal(feed('entry content').length, feed('entry').length, 'Missing article bodies in feed');
 for (const path of files) {
   assert(!/(^|\/)(?:\.agents|drafts|_drafts|SKILL\.md)(\/|$)/.test(path), path);
   if (!preview) assert(!/^(?:_studio|studio|_draft_media)(\/|$)/.test(path), path);
@@ -73,9 +73,22 @@ for (const [path, $] of pages) {
   }
   const privatePage = !!$('.draft,.specimen-label').length;
   for (const list of [locations, links]) assert.equal(list.includes(origin + route), !privatePage, path);
-  if (!privatePage) for (const index of ['blog', 'year-archive']) {
-    const list = pages.get(index + '/index.html');
-    assert.equal(list('main a').toArray().filter(el => list(el).attr('href') === route).length, 1, index + ': ' + route);
+  if ($('.specimen-label').length) continue;
+  const primary = !translation || $('html').attr('lang') === 'en';
+  const blog = pages.get('blog/index.html');
+  const archive = pages.get('year-archive/index.html');
+  for (const rows of [blog('.story-link'), archive('.entry-title')]) {
+    assert.equal(rows.toArray().filter(el => el.attribs.href === route).length, Number(primary), 'Listing: ' + route);
+  }
+  if (translation && primary) {
+    if (!privatePage) {
+      const entry = feed('entry').filter((_, el) => feed(el).find('link').first().attr('href') === origin + route);
+      assert.equal(entry.length, 1);
+      assert.equal(entry.find('[hreflang="zh-CN"]').attr('href'), origin + translation);
+    }
+    const row = blog('.story-link').filter((_, el) => blog(el).attr('href') === route).closest('.story');
+    assert.equal(row.find('[hreflang="zh-CN"]').attr('href'), translation);
+    assert.equal(row.find('[hreflang="en"]').attr('href'), route);
   }
 }
 if (release) {

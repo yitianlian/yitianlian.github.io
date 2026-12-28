@@ -19,9 +19,9 @@
 }
 /* Reading starts below the global navigation, which scrolls away on articles. */
 .journal:has(.story-page) .masthead { position: absolute }
-.story-page { max-width: 704px }
-.story-page > header { margin: 44px 0 40px }
-.story-page h1 { margin-top: 18px; font-size: clamp(2.45rem,4.7vw,3.85rem); line-height: 1.13 }
+.story-page { max-width: 800px }
+.story-page > header { margin: 32px 0 26px }
+.story-page h1 { margin-top: 18px; font-size: clamp(2.45rem,4.4vw,3.5rem); line-height: 1.13 }
 .story-page figure { margin: 30px 0 0 }
 .story-page img { display: block; max-width: 100%; height: auto; border-radius: 14px; margin-inline: auto }
 .story-page > header img { width: 100%; aspect-ratio: 2.2; object-fit: cover }
@@ -34,8 +34,8 @@
 .outline {
   font-size: .94rem;
   color: var(--sub);
-  margin-bottom: 2rem;
-  padding: 12px 18px;
+  margin-bottom: 1.25rem;
+  padding: 9px 15px;
   border-radius: 12px;
   background: var(--panel);
 }
@@ -45,7 +45,7 @@
 .outline a[aria-current] { color: var(--accent); font-weight: 650 }
 .outline a { text-decoration: none; display: block; line-height: 1.48 }
 .outline .subheading { margin-left: 1em; font-size: .925em }
-@media (min-width:1260px) {
+@media (min-width:1320px) {
   .outline {
     position: sticky;
     float: right;
@@ -122,7 +122,8 @@
 .essay .prose:lang(zh) { line-height: 1.85 }
 .prose :is(code,pre,math,table) { text-autospace: no-autospace }
 @media (max-width:680px) {
-  .story-page > header { margin-block: 28px }
+  .journal:has(.story-page) main { padding-top: 94px }
+  .story-page > header { margin-block: 21px }
   .story-page h1 { font-size: clamp(2rem,9vw,3.1rem) }
   .story-page { --reading-size: 1.09rem }
   .prose :is(td,th) { padding: .65em .55em; font-size: .9rem }
@@ -210,7 +211,7 @@
 .specimen-label { color: var(--viz-1); font-size: .86rem; font-weight: 550; letter-spacing: .05em }
 .annotation {
   border-left: 2px solid var(--viz-2);
-  padding: 12px 18px;
+  padding: 9px 15px;
   background: color-mix(in srgb, var(--viz-2) 6%, transparent);
   font-size: .91em;
 }
@@ -255,7 +256,7 @@
 @media (min-width: 920px) {
   .story-page .plate-wide { margin-inline: -48px }
 }
-@media (min-width:1260px) {
+@media (min-width:1320px) {
   .story-page:has(.outline:not([hidden])) .plate-wide { margin-inline: -80px 0 }
 }
 .visual-switch { display: flex; flex-direction: column; gap: 14px }

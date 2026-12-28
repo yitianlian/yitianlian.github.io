@@ -7,7 +7,7 @@ const headings = prose.querySelectorAll('h2[id]:not(.sr-only), h3[id]');
 if (outline && headings.length >= 3) {
   const list = outline.querySelector('ol');
   const details = outline.querySelector('details');
-  const wide = matchMedia('(min-width: 1260px)');
+  const wide = matchMedia('(min-width: 1320px)');
   for (const heading of headings) {
     const item = document.createElement('li');
     const link = document.createElement('a');

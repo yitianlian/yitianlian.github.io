@@ -1,17 +1,18 @@
 import type { APIRoute } from 'astro';
 import { site, author } from '../data/site';
-import { published, xml } from '../lib/archives';
+import { published, publishedStories, xml } from '../lib/archives';
 
 // Keep the Atom feed and stable Jekyll IDs so existing readers don't see
 // a fresh copy of every article after the migration.
 export const GET: APIRoute = ({ site: origin }) => {
   const url = (path: string) => xml(new URL(path, origin).href);
-  const entries = published.map(post => {
+  const entries = publishedStories.map(post => {
     const href = url(post.url);
     return `  <entry xml:lang="${xml(post.lang)}">
     <id>${href.replace(/\/$/, '')}</id>
     <title>${xml(post.title)}</title>
-    <link rel="alternate" type="text/html" href="${href}" />
+    <link rel="alternate" type="text/html" href="${href}" hreflang="${xml(post.lang)}" />
+    ${post.translation ? `<link rel="alternate" type="text/html" href="${url(post.translation)}" hreflang="zh-CN" />` : ''}
     <published>${post.date.toISOString()}</published>
     <updated>${(post.updated ?? post.date).toISOString()}</updated>
     <summary>${xml(post.summary)}</summary>

@@ -4,7 +4,19 @@ import { posts, preview } from './posts';
 // Studio is a local specimen, never an article. The public indexes are
 // deliberately independent of preview mode, even on the draft server.
 export const published = posts.filter(post => !post.draft && !post.studio);
-export const stories = preview ? posts.filter(post => !post.studio) : published;
+// Keep one English-first listing, but index both languages for search and tags.
+const byUrl = new Map(posts.map(post => [post.url, post]));
+export const stories = (preview ? posts : published)
+  .filter(post => !post.translation || post.lang === 'en')
+  .map(post => {
+    const alternate = post.translation ? byUrl.get(post.translation) : undefined;
+    return {
+      ...post,
+      tags: [...new Set([...post.tags, ...(alternate?.tags ?? [])])],
+      translatedText: alternate ? [alternate.title, alternate.summary].join(' ') : '',
+    };
+  });
+export const publishedStories = stories.filter(post => !post.draft);
 
 export const pages = [
   { url: '/', title: site.title },
